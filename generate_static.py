@@ -47,7 +47,7 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SUPPLY TRACKER - 新着 / リストック</title>
+  <title>SUPPLY TRACKER</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body {{ background:#f5f5f5; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }}
@@ -67,16 +67,20 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
     .price-soldout {{ color:#9ca3af; font-weight:700; font-size:.95rem; text-decoration:line-through; }}
     .site-tag {{ font-size:.7rem; background:#374151; }}
     .item-name {{ font-size:.85rem; font-weight:600; line-height:1.3; }}
-    .filter-bar {{ background:#fff; border-radius:12px; padding:1rem; box-shadow:0 1px 4px rgba(0,0,0,.06); }}
-    .stat-card {{ background:#fff; border-radius:12px; padding:1rem 1.25rem; box-shadow:0 1px 4px rgba(0,0,0,.06); }}
+    .stat-card {{ background:#fff; border-radius:12px; padding:1rem 1.25rem; box-shadow:0 1px 4px rgba(0,0,0,.06); cursor:pointer; transition:transform .15s,box-shadow .15s; }}
+    .stat-card:hover {{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.1); }}
+    .stat-card.active {{ outline:2px solid currentColor; outline-offset:2px; }}
     .stat-num {{ font-size:1.8rem; font-weight:700; line-height:1; }}
     .log-table td, .log-table th {{ font-size:.78rem; }}
     .site-panel {{ background:#fff; border-radius:12px; padding:.75rem 1rem; box-shadow:0 1px 4px rgba(0,0,0,.06); }}
     .site-check label {{ font-size:.8rem; cursor:pointer; user-select:none; }}
     .site-check input {{ cursor:pointer; }}
-    .stat-card {{ cursor:pointer; transition:transform .15s,box-shadow .15s; }}
-    .stat-card:hover {{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.1); }}
-    .stat-card.active {{ outline:2px solid currentColor; outline-offset:2px; }}
+    .brand-tabs {{ background:#111; }}
+    .brand-tabs .nav-link {{ color:#aaa; font-size:.85rem; font-weight:600; letter-spacing:.05em; border:none; border-bottom:3px solid transparent; border-radius:0; padding:.6rem 1.2rem; }}
+    .brand-tabs .nav-link:hover {{ color:#fff; background:transparent; }}
+    .brand-tabs .nav-link.active {{ color:#fff; border-bottom-color:#fff; background:transparent; }}
+    .pt12-filter-btn {{ font-size:.8rem; border-radius:20px; padding:.25rem .9rem; border:1px solid #ddd; background:#fff; cursor:pointer; transition:all .15s; }}
+    .pt12-filter-btn.active {{ background:#111; color:#fff; border-color:#111; }}
   </style>
 </head>
 <body>
@@ -89,7 +93,20 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
     </span>
   </div>
 </nav>
-<div class="container-fluid px-4 py-4">
+
+<div class="brand-tabs">
+  <ul class="nav container-fluid px-4" id="brand-nav">
+    <li class="nav-item">
+      <button class="nav-link active" data-brand="tracker">新着</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-brand="pt12">PRODUCT TWELVE</button>
+    </li>
+  </ul>
+</div>
+
+<!-- ══ SUPPLY TRACKER ══ -->
+<div id="section-tracker" class="container-fluid px-4 py-4">
 
   <div class="row g-3 mb-4" id="stat-cards">
     <div class="col-6 col-md">
@@ -114,12 +131,6 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
       <div class="stat-card" data-status="soldout">
         <div class="stat-num text-secondary" id="stat-soldout">—</div>
         <div class="text-muted small">SOLD OUT</div>
-      </div>
-    </div>
-    <div class="col-12 col-md">
-      <div class="stat-card" data-status="pt12" style="border-left:3px solid #111;">
-        <div class="stat-num" id="stat-pt12" style="color:#111;">—</div>
-        <div class="text-muted small" style="font-size:.7rem;font-weight:600;letter-spacing:.03em;">PRODUCT TWELVE</div>
       </div>
     </div>
   </div>
@@ -148,6 +159,26 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
   </details>
 
 </div>
+
+<!-- ══ PRODUCT TWELVE ══ -->
+<div id="section-pt12" class="container-fluid px-4 py-4" style="display:none">
+
+  <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+    <div>
+      <div class="stat-num" id="pt12-stat-num" style="font-size:1.8rem;font-weight:700;line-height:1;">—</div>
+      <div class="text-muted small">アイテム</div>
+    </div>
+    <div class="d-flex gap-2 ms-auto flex-wrap">
+      <button class="pt12-filter-btn active" data-pt12status="all">すべて</button>
+      <button class="pt12-filter-btn" data-pt12status="instock">在庫あり</button>
+      <button class="pt12-filter-btn" data-pt12status="soldout">完売</button>
+    </div>
+  </div>
+
+  <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3 mb-5" id="pt12-grid"></div>
+
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 const ALL_ITEMS = {items_json};
@@ -155,7 +186,7 @@ const ALL_SITES = {sites_json};
 const SCRAPE_LOG = {log_json};
 const PT12_SITES = new Set({pt12_sites_json});
 
-const NEW_WINDOW_MS = 72 * 3600 * 1000;  // 新着・リストックの表示期間（72時間）
+const NEW_WINDOW_MS = 72 * 3600 * 1000;
 
 function isRecentNew(item) {{
   return (Date.now() - new Date(item.first_seen).getTime()) < NEW_WINDOW_MS;
@@ -167,7 +198,6 @@ function isRecentRestock(item) {{
     : false;
 }}
 
-// 発売〜完売までの時間（時間単位）。計算できない場合は Infinity
 function sellSpeedHours(item) {{
   if (!item.soldout_at) return Infinity;
   const baseDate = item.published_at || item.first_seen;
@@ -177,21 +207,20 @@ function sellSpeedHours(item) {{
   return diffMs / 3600000;
 }}
 
-let currentStatus = "all";
-let selectedSites = new Set(JSON.parse(localStorage.getItem("selectedSites") || "null") || ALL_SITES.filter(s => !PT12_SITES.has(s)));
-
 function isPT12(item) {{
   return item.name.toUpperCase().includes('PRODUCT TWELVE');
 }}
 
+// ── SUPPLY TRACKER ────────────────────────────────────────
+let currentStatus = "all";
+let selectedSites = new Set(JSON.parse(localStorage.getItem("selectedSites") || "null") || ALL_SITES.filter(s => !PT12_SITES.has(s)));
+
 function matchStatus(item, status) {{
-  if (status === "all")     return item.is_active;
-  if (status === "new")     return item.is_active && !item.is_restock && item.in_stock && isRecentNew(item);
-  if (status === "restock") return item.is_active && item.is_restock && isRecentRestock(item);
-  if (status === "soldout") return item.is_active && !item.in_stock;
-  if (status === "instock") return item.is_active && item.in_stock;
-  if (status === "pt12")    return item.is_active && (PT12_SITES.has(item.site_name) || isPT12(item));
-  return item.is_active;
+  if (status === "all")     return item.is_active && !PT12_SITES.has(item.site_name);
+  if (status === "new")     return item.is_active && !PT12_SITES.has(item.site_name) && !item.is_restock && item.in_stock && isRecentNew(item);
+  if (status === "restock") return item.is_active && !PT12_SITES.has(item.site_name) && item.is_restock && isRecentRestock(item);
+  if (status === "soldout") return item.is_active && !PT12_SITES.has(item.site_name) && !item.in_stock;
+  return item.is_active && !PT12_SITES.has(item.site_name);
 }}
 
 function cardHTML(item) {{
@@ -226,7 +255,7 @@ function cardHTML(item) {{
         text-decoration:${{ok ? 'none' : 'line-through'}}">${{v}}</span>`;
     }}).join("");
   }})() : "";
-  const pubDate = item.published_at || item.first_seen;  // Shopify 以外は first_seen で代替
+  const pubDate = item.published_at || item.first_seen;
   const publishedTag = pubDate ? (() => {{
     const d = new Date(pubDate);
     const label = d.toLocaleString("ja-JP", {{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}});
@@ -245,7 +274,6 @@ function cardHTML(item) {{
     const label = d > 0 ? `${{d}}日${{h % 24}}時間で完売` : h > 0 ? `${{h}}時間${{m}}分で完売` : `${{m}}分で完売`;
     return `<p class="text-danger mb-0" style="font-size:.68rem;font-weight:600;">⏱ ${{label}}</p>`;
   }})();
-  // 人気度バッジ（SOLD OUT 時のみ）
   const popularityBadge = (() => {{
     if (!soldout) return "";
     const h = sellSpeedHours(item);
@@ -257,7 +285,6 @@ function cardHTML(item) {{
   const restockBadge = (item.restock_count && item.restock_count > 0)
     ? `<span class="badge" style="background:#8b5cf6;font-size:.65rem;">🔄 ${{item.restock_count}}回リストック</span>`
     : "";
-  const ts = (item.last_seen || "").slice(0,16).replace("T"," ");
   return `<div class="col">
   <div class="card h-100${{soldout ? ' card-soldout' : ''}}">
     <a href="${{item.item_url}}" target="_blank" rel="noopener" class="text-decoration-none text-reset">
@@ -286,33 +313,30 @@ function cardHTML(item) {{
 </div>`;
 }}
 
-function updateStats(filtered) {{
-  const active    = ALL_ITEMS.filter(i => i.is_active && !PT12_SITES.has(i.site_name));
-  const activePT12 = ALL_ITEMS.filter(i => i.is_active && (PT12_SITES.has(i.site_name) || isPT12(i)));
-  document.getElementById("stat-all").textContent     = active.length;
-  document.getElementById("stat-new").textContent     = active.filter(i => !i.is_restock && i.in_stock && isRecentNew(i)).length;
-  document.getElementById("stat-restock").textContent = active.filter(i => i.is_restock && isRecentRestock(i)).length;
-  document.getElementById("stat-soldout").textContent = active.filter(i => !i.in_stock).length;
-  document.getElementById("stat-pt12").textContent    = activePT12.length;
-  document.getElementById("stat-sites").textContent   = ALL_SITES.length;
-  document.getElementById("count-label").textContent  = filtered.length + " 件表示中";
+function itemPriority(i) {{
+  if (!i.in_stock)                               return 3;
+  if (i.is_restock && isRecentRestock(i))        return 1;
+  if (!i.is_restock && isRecentNew(i))           return 0;
+  return 2;
 }}
 
-function itemPriority(i) {{
-  if (!i.in_stock)                               return 3;  // SOLD OUT
-  if (i.is_restock && isRecentRestock(i))        return 1;  // リストック
-  if (!i.is_restock && isRecentNew(i))           return 0;  // 新着
-  return 2;                                                  // 在庫あり
+function updateStats(filtered) {{
+  const tracker = ALL_ITEMS.filter(i => i.is_active && !PT12_SITES.has(i.site_name));
+  document.getElementById("stat-all").textContent     = tracker.length;
+  document.getElementById("stat-new").textContent     = tracker.filter(i => !i.is_restock && i.in_stock && isRecentNew(i)).length;
+  document.getElementById("stat-restock").textContent = tracker.filter(i => i.is_restock && isRecentRestock(i)).length;
+  document.getElementById("stat-soldout").textContent = tracker.filter(i => !i.in_stock).length;
+  document.getElementById("stat-sites").textContent   = ALL_SITES.filter(s => !PT12_SITES.has(s)).length;
+  document.getElementById("count-label").textContent  = filtered.length + " 件表示中";
 }}
 
 function render() {{
   const filtered = ALL_ITEMS
     .filter(i => matchStatus(i, currentStatus))
-    .filter(i => currentStatus === "pt12" || (!PT12_SITES.has(i.site_name) && selectedSites.has(i.site_name)))
+    .filter(i => selectedSites.has(i.site_name))
     .sort((a, b) => {{
       const pd = itemPriority(a) - itemPriority(b);
       if (pd !== 0) return pd;
-      // SOLD OUT タブ: 完売速度順（速いほど上）、次にリストック回数順
       if (currentStatus === "soldout") {{
         const sa = sellSpeedHours(a), sb = sellSpeedHours(b);
         if (sa !== sb) return sa - sb;
@@ -327,7 +351,6 @@ function render() {{
   updateStats(filtered);
 }}
 
-// サイトチェックボックス
 function saveSites() {{
   localStorage.setItem("selectedSites", JSON.stringify([...selectedSites]));
 }}
@@ -355,7 +378,6 @@ document.getElementById("site-none-btn").addEventListener("click", () => {{
   saveSites(); render();
 }});
 
-// Stat cards as status filters
 document.getElementById("stat-cards").addEventListener("click", e => {{
   const card = e.target.closest(".stat-card[data-status]");
   if (!card) return;
@@ -365,7 +387,57 @@ document.getElementById("stat-cards").addEventListener("click", e => {{
   render();
 }});
 
-// Render scrape log
+// ── PRODUCT TWELVE ────────────────────────────────────────
+let pt12Status = "all";
+
+function pt12Items() {{
+  return ALL_ITEMS.filter(i => i.is_active && (PT12_SITES.has(i.site_name) || isPT12(i)));
+}}
+
+function renderPT12() {{
+  let items = pt12Items();
+  if (pt12Status === "instock") items = items.filter(i => i.in_stock);
+  if (pt12Status === "soldout") items = items.filter(i => !i.in_stock);
+  items.sort((a, b) => {{
+    if (a.in_stock !== b.in_stock) return b.in_stock - a.in_stock;
+    return (b.first_seen || "").localeCompare(a.first_seen || "");
+  }});
+  document.getElementById("pt12-stat-num").textContent = pt12Items().length;
+  document.getElementById("pt12-grid").innerHTML = items.length
+    ? items.map(cardHTML).join("")
+    : `<div class="col-12 text-center py-5 text-muted"><p>アイテムがありません。</p></div>`;
+}}
+
+document.querySelectorAll(".pt12-filter-btn").forEach(btn => {{
+  btn.addEventListener("click", () => {{
+    pt12Status = btn.dataset.pt12status;
+    document.querySelectorAll(".pt12-filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderPT12();
+  }});
+}});
+
+// ── ブランドタブ切替 ──────────────────────────────────────
+let currentBrand = localStorage.getItem("currentBrand") || "tracker";
+
+function switchBrand(brand) {{
+  currentBrand = brand;
+  localStorage.setItem("currentBrand", brand);
+  document.getElementById("section-tracker").style.display = brand === "tracker" ? "" : "none";
+  document.getElementById("section-pt12").style.display    = brand === "pt12"    ? "" : "none";
+  document.querySelectorAll("#brand-nav .nav-link").forEach(l => {{
+    l.classList.toggle("active", l.dataset.brand === brand);
+  }});
+  document.getElementById("count-label").textContent = "";
+  if (brand === "tracker") render();
+  if (brand === "pt12")    renderPT12();
+}}
+
+document.getElementById("brand-nav").addEventListener("click", e => {{
+  const btn = e.target.closest("[data-brand]");
+  if (btn) switchBrand(btn.dataset.brand);
+}});
+
 if (SCRAPE_LOG.length) {{
   document.getElementById("log-section").style.display = "";
   document.getElementById("log-body").innerHTML = SCRAPE_LOG.map(r => `
@@ -379,9 +451,8 @@ if (SCRAPE_LOG.length) {{
     </tr>`).join("");
 }}
 
-render();
+switchBrand(currentBrand);
 
-// 自動リロード: 5分ごとにページの更新タイムスタンプを確認し、新しければリロード
 const CURRENT_UPDATED = "{updated}";
 setInterval(async () => {{
   try {{
@@ -389,7 +460,7 @@ setInterval(async () => {{
     const text = await res.text();
     const m = text.match(/const CURRENT_UPDATED = "([^"]+)"/);
     if (m && m[1] !== CURRENT_UPDATED) location.reload();
-  }} catch (e) {{ /* ネットワークエラーは無視 */ }}
+  }} catch (e) {{ /* ignore */ }}
 }}, 5 * 60 * 1000);
 </script>
 </body>
