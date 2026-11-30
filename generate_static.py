@@ -2,6 +2,7 @@
 Generates a self-contained static dashboard.html from the SQLite database.
 """
 import json
+import yaml
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -9,6 +10,16 @@ from storage.database import get_items, get_scrape_log, get_sites
 
 _JST = timezone(timedelta(hours=9))
 OUTPUT = Path(__file__).parent / "dashboard.html"
+_SITES_YAML = Path(__file__).parent / "config" / "sites.yaml"
+
+
+def _brand_only_sites() -> list:
+    """vendor_filter が設定されたサイト名を返す（ブランド専用タブのみに表示）。"""
+    try:
+        cfg = yaml.safe_load(_SITES_YAML.read_text(encoding="utf-8"))
+        return [s["name"] for s in cfg.get("sites", []) if s.get("vendor_filter")]
+    except Exception:
+        return []
 
 
 def generate() -> None:
@@ -16,19 +27,21 @@ def generate() -> None:
     sites = get_sites()
     log = get_scrape_log(20)
     updated = datetime.now(_JST).strftime("%Y-%m-%d %H:%M JST")
+    pt12_sites = _brand_only_sites()
 
     items_json = json.dumps(items, ensure_ascii=False)
     sites_json = json.dumps(sites, ensure_ascii=False)
     log_json = json.dumps(log, ensure_ascii=False)
+    pt12_sites_json = json.dumps(pt12_sites, ensure_ascii=False)
 
     OUTPUT.write_text(
-        _build_html(items_json, sites_json, log_json, updated),
+        _build_html(items_json, sites_json, log_json, updated, pt12_sites_json),
         encoding="utf-8",
     )
     print(f"Generated {OUTPUT} ({len(items)} items)")
 
 
-def _build_html(items_json: str, sites_json: str, log_json: str, updated: str) -> str:
+def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, pt12_sites_json: str = "[]") -> str:
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -140,6 +153,7 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str) -
 const ALL_ITEMS = {items_json};
 const ALL_SITES = {sites_json};
 const SCRAPE_LOG = {log_json};
+const PT12_SITES = new Set({pt12_sites_json});
 
 const NEW_WINDOW_MS = 72 * 3600 * 1000;  // 新着・リストックの表示期間（72時間）
 
@@ -164,7 +178,7 @@ function sellSpeedHours(item) {{
 }}
 
 let currentStatus = "all";
-let selectedSites = new Set(JSON.parse(localStorage.getItem("selectedSites") || "null") || ALL_SITES);
+let selectedSites = new Set(JSON.parse(localStorage.getItem("selectedSites") || "null") || ALL_SITES.filter(s => !PT12_SITES.has(s)));
 
 function isPT12(item) {{
   return item.name.toUpperCase().includes('PRODUCT TWELVE');
@@ -266,12 +280,13 @@ function cardHTML(item) {{
 }}
 
 function updateStats(filtered) {{
-  const active = ALL_ITEMS.filter(i => i.is_active);
+  const active    = ALL_ITEMS.filter(i => i.is_active && !PT12_SITES.has(i.site_name));
+  const activePT12 = ALL_ITEMS.filter(i => i.is_active && isPT12(i));
   document.getElementById("stat-all").textContent     = active.length;
   document.getElementById("stat-new").textContent     = active.filter(i => !i.is_restock && i.in_stock && isRecentNew(i)).length;
   document.getElementById("stat-restock").textContent = active.filter(i => i.is_restock && isRecentRestock(i)).length;
   document.getElementById("stat-soldout").textContent = active.filter(i => !i.in_stock).length;
-  document.getElementById("stat-pt12").textContent    = active.filter(isPT12).length;
+  document.getElementById("stat-pt12").textContent    = activePT12.length;
   document.getElementById("stat-sites").textContent   = ALL_SITES.length;
   document.getElementById("count-label").textContent  = filtered.length + " 件表示中";
 }}
@@ -286,7 +301,7 @@ function itemPriority(i) {{
 function render() {{
   const filtered = ALL_ITEMS
     .filter(i => matchStatus(i, currentStatus))
-    .filter(i => currentStatus === "pt12" || selectedSites.has(i.site_name))
+    .filter(i => currentStatus === "pt12" || (!PT12_SITES.has(i.site_name) && selectedSites.has(i.site_name)))
     .sort((a, b) => {{
       const pd = itemPriority(a) - itemPriority(b);
       if (pd !== 0) return pd;
@@ -310,7 +325,7 @@ function saveSites() {{
   localStorage.setItem("selectedSites", JSON.stringify([...selectedSites]));
 }}
 const cbContainer = document.getElementById("site-checkboxes");
-ALL_SITES.forEach(s => {{
+ALL_SITES.filter(s => !PT12_SITES.has(s)).forEach(s => {{
   const id = "cb_" + s.replace(/\s+/g, "_");
   const wrap = document.createElement("div");
   wrap.className = "site-check d-flex align-items-center gap-1";
@@ -323,7 +338,7 @@ ALL_SITES.forEach(s => {{
   cbContainer.appendChild(wrap);
 }});
 document.getElementById("site-all-btn").addEventListener("click", () => {{
-  selectedSites = new Set(ALL_SITES);
+  selectedSites = new Set(ALL_SITES.filter(s => !PT12_SITES.has(s)));
   cbContainer.querySelectorAll("input").forEach(cb => cb.checked = true);
   saveSites(); render();
 }});
