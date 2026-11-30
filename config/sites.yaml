@@ -217,6 +217,80 @@ sites:
     interval_minutes: 30
     enabled: true
 
+  - name: "ELIMINATOR"
+    type: shopify
+    url: "https://www.eliminator.co.jp"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+
+  - name: "hazy"
+    type: generic
+    url: "https://hazy.shop-pro.jp/?mode=srh&keyword=product+twelve"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "li.c-item-list__item"
+      name: "div.c-item-list__ttl"
+      price: "div.c-item-list__price"
+      image: "div.c-item-list__img img"
+      link: "a[href*='?pid=']"
+      sold_out: "div.c-item-list__price.is-soldout"
+
+  - name: "UNLIMITED LOUNGE"
+    type: generic
+    url: "https://www.unlimited-web.jp/?mode=srh&keyword=product+twelve"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "li.productlist-unit"
+      name: "a:last-of-type"
+      image: "img"
+      link: "a[href*='?pid=']"
+
+  - name: "IDIOME"
+    type: generic
+    url: "https://idiome.shop-pro.jp/?mode=srh&keyword=product+twelve"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "li.p-top-item_blk"
+      name: "p.item_name"
+      price: "span.item_price"
+      image: "img.item_img"
+      link: "a[href*='?pid=']"
+      sold_out: "a.sold_item"
+
+  - name: "chanto."
+    type: generic
+    url: "https://chanto.shop-pro.jp/?mode=srh&keyword=product+twelve"
+    vendor_filter: "product twelve"
+    name_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "ul.product > li"
+      name: "a"
+      price: "span.price"
+      image: "img"
+      link: "a[href*='?pid=']"
+
+  - name: "chantilly-2F"
+    type: generic
+    url: "https://newchantilly-2f.shop-pro.jp/?mode=cate&cbid=2964361&csid=0&sort=n"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "li.prd-lst-unit"
+      name: "span.prd-lst-name"
+      price: "span.prd-lst-price"
+      image: "img.prd-lst-img"
+      link: "a[href*='?pid=']"
+
   # ── MORNING SNACK ─────────────────────────────────────────────
   - name: "MORNING SNACK"
     type: generic           # STORES製サイト（静的HTML取得可）

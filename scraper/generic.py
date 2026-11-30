@@ -46,6 +46,9 @@ def scrape_generic(site_config: Dict[str, Any]) -> List[Item]:
         name = name_el.get_text(strip=True) if name_el else ""
         if not name:
             continue
+        name_filter = site_config.get("name_filter", "")
+        if name_filter and name_filter.lower() not in name.lower():
+            continue
 
         price = price_el.get_text(strip=True) if price_el else None
 

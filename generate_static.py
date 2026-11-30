@@ -190,7 +190,7 @@ function matchStatus(item, status) {{
   if (status === "restock") return item.is_active && item.is_restock && isRecentRestock(item);
   if (status === "soldout") return item.is_active && !item.in_stock;
   if (status === "instock") return item.is_active && item.in_stock;
-  if (status === "pt12")    return item.is_active && isPT12(item);
+  if (status === "pt12")    return item.is_active && (PT12_SITES.has(item.site_name) || isPT12(item));
   return item.is_active;
 }}
 
@@ -207,8 +207,15 @@ function cardHTML(item) {{
     ? `<img src="${{item.image_url}}" class="card-img-top" alt="${{item.name}}" loading="lazy"
          onerror="this.src='https://placehold.co/300x220/eeeeee/999999?text=No+Image'">`
     : `<div class="card-img-top d-flex align-items-center justify-content-center bg-light text-muted small">No Image</div>`;
-  const priceTag = item.price
-    ? `<p class="${{soldout ? 'price-soldout' : 'price'}} mb-0">${{item.price.replace(/\s*\(\$[\d,.]+\)/g, '')}}</p>` : "";
+  const priceRaw = item.price ? item.price.replace(/\s*\(\$[\d,.]+\)/g, '') : null;
+  const saleMatch = priceRaw ? priceRaw.match(/^(¥[\d,]+)\s+\(通常(¥[\d,]+)\)$/) : null;
+  const priceTag = priceRaw
+    ? saleMatch
+      ? `<p class="mb-0"><span class="${{soldout ? 'price-soldout' : 'price'}}">${{saleMatch[1]}}</span>
+         <span style="font-size:.7rem;color:#9ca3af;text-decoration:line-through;margin-left:3px;">${{saleMatch[2]}}</span>
+         <span class="badge ms-1" style="background:#ef4444;font-size:.6rem;vertical-align:middle;">SALE</span></p>`
+      : `<p class="${{soldout ? 'price-soldout' : 'price'}} mb-0">${{priceRaw}}</p>`
+    : "";
   const allV   = item.variants_all       ? JSON.parse(item.variants_all)       : [];
   const availV = item.variants_available ? JSON.parse(item.variants_available) : [];
   const variantTag = allV.length ? (() => {{
@@ -281,7 +288,7 @@ function cardHTML(item) {{
 
 function updateStats(filtered) {{
   const active    = ALL_ITEMS.filter(i => i.is_active && !PT12_SITES.has(i.site_name));
-  const activePT12 = ALL_ITEMS.filter(i => i.is_active && isPT12(i));
+  const activePT12 = ALL_ITEMS.filter(i => i.is_active && (PT12_SITES.has(i.site_name) || isPT12(i)));
   document.getElementById("stat-all").textContent     = active.length;
   document.getElementById("stat-new").textContent     = active.filter(i => !i.is_restock && i.in_stock && isRecentNew(i)).length;
   document.getElementById("stat-restock").textContent = active.filter(i => i.is_restock && isRecentRestock(i)).length;

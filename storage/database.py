@@ -81,6 +81,15 @@ def upsert_items(site_name: str, scraped: List[Item]) -> dict:
         }
 
 
+        # item_id が重複している場合は最初の1件のみ使用
+        seen_ids: set = set()
+        deduped = []
+        for item in scraped:
+            if item.item_id not in seen_ids:
+                seen_ids.add(item.item_id)
+                deduped.append(item)
+        scraped = deduped
+
         scraped_ids = {item.item_id for item in scraped}
         new_count = restock_count = 0
 

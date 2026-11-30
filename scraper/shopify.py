@@ -60,7 +60,17 @@ def scrape_shopify(site_config: Dict[str, Any]) -> List[Item]:
 
         price_variants = available_variants if in_stock else variants
         prices = [float(v["price"]) for v in price_variants if v.get("price")]
-        price = f"¥{int(min(prices)):,}" if prices else None
+        if not prices:
+            price = None
+        else:
+            sale_price = int(min(prices))
+            compare_prices = [float(v["compare_at_price"]) for v in price_variants
+                              if v.get("compare_at_price") and float(v["compare_at_price"]) > float(v.get("price", 0))]
+            if compare_prices:
+                orig_price = int(max(compare_prices))
+                price = f"¥{sale_price:,} (通常¥{orig_price:,})"
+            else:
+                price = f"¥{sale_price:,}"
 
         images = product.get("images", [])
         image_url = images[0]["src"] if images else None
