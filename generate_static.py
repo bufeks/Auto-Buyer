@@ -56,6 +56,7 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
     .card:hover {{ transform:translateY(-4px); box-shadow:0 8px 24px rgba(0,0,0,.12); color:inherit; text-decoration:none; }}
     .card-img-top {{ height:220px; object-fit:cover; background:#eee; }}
     .card-soldout {{ opacity:.6; }}
+    .card-sale {{ border-top:3px solid #ef4444 !important; }}
     .badge-new {{ background:#22c55e; }}
     .badge-restock {{ background:#f97316; }}
     .badge-soldout {{ background:#6b7280; }}
@@ -238,6 +239,7 @@ function cardHTML(item) {{
     : `<div class="card-img-top d-flex align-items-center justify-content-center bg-light text-muted small">No Image</div>`;
   const priceRaw = item.price ? item.price.replace(/\s*\(\$[\d,.]+\)/g, '') : null;
   const saleMatch = priceRaw ? priceRaw.match(/^(¥[\d,]+)\s+\(通常(¥[\d,]+)\)$/) : null;
+  const onSale = !!saleMatch;
   const priceTag = priceRaw
     ? saleMatch
       ? `<p class="mb-0"><span class="${{soldout ? 'price-soldout' : 'price'}}">${{saleMatch[1]}}</span>
@@ -286,7 +288,7 @@ function cardHTML(item) {{
     ? `<span class="badge" style="background:#8b5cf6;font-size:.65rem;">🔄 ${{item.restock_count}}回リストック</span>`
     : "";
   return `<div class="col">
-  <div class="card h-100${{soldout ? ' card-soldout' : ''}}">
+  <div class="card h-100${{soldout ? ' card-soldout' : ''}}${{onSale ? ' card-sale' : ''}}">
     <a href="${{item.item_url}}" target="_blank" rel="noopener" class="text-decoration-none text-reset">
       ${{img}}
       <div class="card-body p-2">
@@ -394,11 +396,20 @@ function pt12Items() {{
   return ALL_ITEMS.filter(i => i.is_active && (PT12_SITES.has(i.site_name) || isPT12(i)));
 }}
 
+function isSale(item) {{
+  const p = item.price ? item.price.replace(/\s*\(\$[\d,.]+\)/g, '') : '';
+  return /^¥[\d,]+ \(通常¥[\d,]+\)$/.test(p);
+}}
+
 function renderPT12() {{
   let items = pt12Items();
   if (pt12Status === "instock") items = items.filter(i => i.in_stock);
   if (pt12Status === "soldout") items = items.filter(i => !i.in_stock);
   items.sort((a, b) => {{
+    // セール中の在庫ありアイテムを最上位に
+    const aSaleActive = isSale(a) && a.in_stock;
+    const bSaleActive = isSale(b) && b.in_stock;
+    if (aSaleActive !== bSaleActive) return bSaleActive - aSaleActive;
     if (a.in_stock !== b.in_stock) return b.in_stock - a.in_stock;
     return (b.first_seen || "").localeCompare(a.first_seen || "");
   }});
