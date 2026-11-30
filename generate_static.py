@@ -79,28 +79,34 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str) -
 <div class="container-fluid px-4 py-4">
 
   <div class="row g-3 mb-4" id="stat-cards">
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md">
       <div class="stat-card active" data-status="all">
         <div class="stat-num" id="stat-all">—</div>
         <div class="text-muted small">すべて</div>
       </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md">
       <div class="stat-card" data-status="new">
         <div class="stat-num text-success" id="stat-new">—</div>
         <div class="text-muted small">新着</div>
       </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md">
       <div class="stat-card" data-status="restock">
         <div class="stat-num text-warning" id="stat-restock">—</div>
         <div class="text-muted small">リストック</div>
       </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md">
       <div class="stat-card" data-status="soldout">
         <div class="stat-num text-secondary" id="stat-soldout">—</div>
         <div class="text-muted small">SOLD OUT</div>
+      </div>
+    </div>
+    <div class="col-12 col-md">
+      <div class="stat-card" data-status="pt12" style="border-left:3px solid #111;">
+        <div class="stat-num" id="stat-pt12" style="color:#111;">—</div>
+        <div class="text-muted small" style="font-size:.7rem;font-weight:600;letter-spacing:.03em;">PRODUCT TWELVE</div>
       </div>
     </div>
   </div>
@@ -160,12 +166,17 @@ function sellSpeedHours(item) {{
 let currentStatus = "all";
 let selectedSites = new Set(JSON.parse(localStorage.getItem("selectedSites") || "null") || ALL_SITES);
 
+function isPT12(item) {{
+  return item.name.toUpperCase().includes('PRODUCT TWELVE');
+}}
+
 function matchStatus(item, status) {{
   if (status === "all")     return item.is_active;
   if (status === "new")     return item.is_active && !item.is_restock && item.in_stock && isRecentNew(item);
   if (status === "restock") return item.is_active && item.is_restock && isRecentRestock(item);
   if (status === "soldout") return item.is_active && !item.in_stock;
   if (status === "instock") return item.is_active && item.in_stock;
+  if (status === "pt12")    return item.is_active && isPT12(item);
   return item.is_active;
 }}
 
@@ -260,6 +271,7 @@ function updateStats(filtered) {{
   document.getElementById("stat-new").textContent     = active.filter(i => !i.is_restock && i.in_stock && isRecentNew(i)).length;
   document.getElementById("stat-restock").textContent = active.filter(i => i.is_restock && isRecentRestock(i)).length;
   document.getElementById("stat-soldout").textContent = active.filter(i => !i.in_stock).length;
+  document.getElementById("stat-pt12").textContent    = active.filter(isPT12).length;
   document.getElementById("stat-sites").textContent   = ALL_SITES.length;
   document.getElementById("count-label").textContent  = filtered.length + " 件表示中";
 }}
@@ -274,7 +286,7 @@ function itemPriority(i) {{
 function render() {{
   const filtered = ALL_ITEMS
     .filter(i => matchStatus(i, currentStatus))
-    .filter(i => selectedSites.has(i.site_name))
+    .filter(i => currentStatus === "pt12" || selectedSites.has(i.site_name))
     .sort((a, b) => {{
       const pd = itemPriority(a) - itemPriority(b);
       if (pd !== 0) return pd;
