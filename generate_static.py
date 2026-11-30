@@ -178,6 +178,16 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
 
   <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3 mb-5" id="pt12-grid"></div>
 
+  <div class="site-panel mb-4">
+    <div class="small fw-semibold text-muted mb-2">手動確認サイト（スクレイピング不可）</div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="https://www.beams.co.jp/item/?searchTxt=product+twelve" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">BEAMS</a>
+      <a href="https://store.united-arrows.co.jp/search/?q=product+twelve" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">UNITED ARROWS</a>
+    </div>
+  </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
