@@ -179,6 +179,44 @@ sites:
     interval_minutes: 10
     enabled: true
 
+  # ── PRODUCT TWELVE 取扱店 ──────────────────────────────────────
+  # vendor_filter: "product twelve" で全商品から PRODUCT TWELVE のみ抽出
+
+  - name: "+81"
+    type: shopify
+    url: "https://www.plus81.id"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+
+  - name: "FUDGE UP NOTHING"
+    type: shopify
+    url: "https://fudgeupnothing.com"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+
+  - name: "C THE C"
+    type: shopify
+    url: "https://cthec.online"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+
+  - name: "etoqk"
+    type: shopify
+    url: "https://etoqk.com"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+
+  - name: "OKOLO"
+    type: shopify
+    url: "https://okolo-fukuoka.com"
+    vendor_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+
   # ── MORNING SNACK ─────────────────────────────────────────────
   - name: "MORNING SNACK"
     type: generic           # STORES製サイト（静的HTML取得可）
