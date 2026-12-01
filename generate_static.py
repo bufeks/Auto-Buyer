@@ -403,7 +403,7 @@ document.getElementById("stat-cards").addEventListener("click", e => {{
 let pt12Status = "all";
 
 function pt12Items() {{
-  return ALL_ITEMS.filter(i => i.is_active && (PT12_SITES.has(i.site_name) || isPT12(i)));
+  return ALL_ITEMS.filter(i => i.is_active && isPT12(i));
 }}
 
 function isSale(item) {{
