@@ -228,6 +228,7 @@ sites:
     type: generic
     url: "https://hazy.shop-pro.jp/?mode=srh&keyword=product+twelve"
     vendor_filter: "product twelve"
+    name_filter: "product twelve"
     interval_minutes: 30
     enabled: true
     selectors:
@@ -242,6 +243,7 @@ sites:
     type: generic
     url: "https://www.unlimited-web.jp/?mode=srh&keyword=product+twelve"
     vendor_filter: "product twelve"
+    name_filter: "product twelve"
     interval_minutes: 30
     enabled: true
     selectors:
@@ -254,6 +256,7 @@ sites:
     type: generic
     url: "https://idiome.shop-pro.jp/?mode=srh&keyword=product+twelve"
     vendor_filter: "product twelve"
+    name_filter: "product twelve"
     interval_minutes: 30
     enabled: true
     selectors:

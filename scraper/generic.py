@@ -59,6 +59,8 @@ def scrape_generic(site_config: Dict[str, Any]) -> List[Item]:
                 src = "https:" + src
             elif src.startswith("/"):
                 src = base + src
+            # ColorMe サムネイル（_th.jpg）をフルサイズに変換
+            src = src.replace("_th.jpg", ".jpg")
             image_url = src or None
 
         item_url = url
