@@ -46,7 +46,7 @@
     <span class="navbar-brand">SUPPLY TRACKER</span>
     <span class="text-secondary small d-flex flex-column align-items-end gap-0">
       <span id="count-label"></span>
-      <span style="font-size:.7rem;opacity:.7;">最終取得 2026-12-01 18:11 JST</span>
+      <span style="font-size:.7rem;opacity:.7;">最終取得 2026-12-01 18:35 JST</span>
     </span>
   </div>
 </nav>
@@ -137,10 +137,30 @@
   <div class="site-panel mb-4">
     <div class="small fw-semibold text-muted mb-2">手動確認サイト（スクレイピング不可）</div>
     <div class="d-flex flex-wrap gap-2">
-      <a href="https://www.beams.co.jp/item/?searchTxt=product+twelve" target="_blank" rel="noopener"
-         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">BEAMS</a>
-      <a href="https://store.united-arrows.co.jp/search/?q=product+twelve" target="_blank" rel="noopener"
-         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">UNITED ARROWS</a>
+      <a href="https://www.beams.co.jp/shop/j/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">BEAMS JAPAN</a>
+      <a href="https://store.united-arrows.co.jp/brand/uasons/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">UNITED ARROWS &amp; SONS</a>
+      <a href="https://instant-bootleg.com/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">Instant-bootleg</a>
+      <a href="https://speace.jp/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">SPEACE</a>
+      <a href="https://www.rerope.net/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">HAMMOCK</a>
+      <a href="https://store.h-l-jp.com/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">H-L</a>
+      <a href="https://radical-vintage.com/?mode=srh&amp;keyword=product+twelve" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">RADICAL VINTAGE</a>
+      <a href="https://grips-outdoor.jp/?mode=srh&amp;keyword=product+twelve" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">e.g.</a>
+      <a href="https://www.us-onlinestore.com/Lhp/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">LHP</a>
+      <a href="https://media.urban-research.jp/brand/urban-research/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">URBAN RESEARCH</a>
+      <a href="https://edifice.baycrews.co.jp/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">EDIFICE</a>
+      <a href="https://select-by.baycrews.co.jp/" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">SELECT by BAYCREW&apos;S</a>
     </div>
   </div>
 
@@ -430,7 +450,7 @@ if (SCRAPE_LOG.length) {
 
 switchBrand(currentBrand);
 
-const CURRENT_UPDATED = "2026-12-01 18:11 JST";
+const CURRENT_UPDATED = "2026-12-01 18:35 JST";
 setInterval(async () => {
   try {
     const res = await fetch(location.href, { cache: "no-store" });
