@@ -183,7 +183,7 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
     <div class="d-flex flex-wrap gap-2">
       <a href="https://www.beams.co.jp/shop/j/" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">BEAMS JAPAN</a>
-      <a href="https://store.united-arrows.co.jp/brand/uasons/" target="_blank" rel="noopener"
+      <a href="https://store.united-arrows.co.jp/search?dbr=RKPTV,SOPTV&lm=10M1" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">UNITED ARROWS &amp; SONS</a>
       <a href="https://instant-bootleg.com/" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">Instant-bootleg</a>
