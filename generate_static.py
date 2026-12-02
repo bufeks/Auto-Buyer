@@ -187,7 +187,7 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">UNITED ARROWS &amp; SONS</a>
       <a href="https://instant-bootleg.com/" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">Instant-bootleg</a>
-      <a href="https://speace.jp/" target="_blank" rel="noopener"
+      <a href="https://speace.jp/category/item/brands/product_twelve/" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">SPEACE</a>
       <a href="https://www.rerope.net/en/mens?bline_id=5683" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">HAMMOCK</a>
