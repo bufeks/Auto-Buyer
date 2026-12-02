@@ -46,7 +46,7 @@
     <span class="navbar-brand">SUPPLY TRACKER</span>
     <span class="text-secondary small d-flex flex-column align-items-end gap-0">
       <span id="count-label"></span>
-      <span style="font-size:.7rem;opacity:.7;">最終取得 2026-12-02 06:57 JST</span>
+      <span style="font-size:.7rem;opacity:.7;">最終取得 2026-12-02 17:20 JST</span>
     </span>
   </div>
 </nav>
@@ -157,10 +157,8 @@
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">LHP</a>
       <a href="https://media.urban-research.jp/brand/urban-research/" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">URBAN RESEARCH</a>
-      <a href="https://edifice.baycrews.co.jp/" target="_blank" rel="noopener"
-         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">EDIFICE</a>
-      <a href="https://select-by.baycrews.co.jp/" target="_blank" rel="noopener"
-         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">SELECT by BAYCREW&apos;S</a>
+      <a href="https://baycrews.jp/item/list?q_skeywd=Product+Twelve&amp;q_mtype=0" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">BAYCREW&apos;S GROUP</a>
     </div>
   </div>
 
@@ -450,7 +448,7 @@ if (SCRAPE_LOG.length) {
 
 switchBrand(currentBrand);
 
-const CURRENT_UPDATED = "2026-12-02 06:57 JST";
+const CURRENT_UPDATED = "2026-12-02 17:20 JST";
 setInterval(async () => {
   try {
     const res = await fetch(location.href, { cache: "no-store" });
