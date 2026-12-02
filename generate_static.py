@@ -201,10 +201,8 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">LHP</a>
       <a href="https://media.urban-research.jp/brand/urban-research/" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">URBAN RESEARCH</a>
-      <a href="https://edifice.baycrews.co.jp/" target="_blank" rel="noopener"
-         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">EDIFICE</a>
-      <a href="https://select-by.baycrews.co.jp/" target="_blank" rel="noopener"
-         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">SELECT by BAYCREW&apos;S</a>
+      <a href="https://baycrews.jp/item/list?q_skeywd=Product+Twelve&amp;q_mtype=0" target="_blank" rel="noopener"
+         class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">BAYCREW&apos;S GROUP</a>
     </div>
   </div>
 
