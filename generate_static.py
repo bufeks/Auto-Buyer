@@ -199,7 +199,7 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">e.g.</a>
       <a href="https://www.us-onlinestore.com/Lhp/" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">LHP</a>
-      <a href="https://media.urban-research.jp/brand/urban-research/" target="_blank" rel="noopener"
+      <a href="https://www.urban-research.jp/shop/goods/search.aspx?keyword=product%20twelve&amp;type=MEN" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">URBAN RESEARCH</a>
       <a href="https://baycrews.jp/item/list?q_skeywd=Product+Twelve&amp;q_mtype=0" target="_blank" rel="noopener"
          class="btn btn-outline-dark btn-sm" style="font-size:.8rem;">BAYCREW&apos;S GROUP</a>
