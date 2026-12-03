@@ -46,7 +46,7 @@
     <span class="navbar-brand">SUPPLY TRACKER</span>
     <span class="text-secondary small d-flex flex-column align-items-end gap-0">
       <span id="count-label"></span>
-      <span style="font-size:.7rem;opacity:.7;">最終取得 2026-12-03 02:08 JST</span>
+      <span style="font-size:.7rem;opacity:.7;">最終取得 2026-12-03 13:15 JST</span>
     </span>
   </div>
 </nav>
@@ -67,13 +67,13 @@
 
   <div class="row g-3 mb-4" id="stat-cards">
     <div class="col-6 col-md">
-      <div class="stat-card active" data-status="all">
+      <div class="stat-card" data-status="all">
         <div class="stat-num" id="stat-all">—</div>
         <div class="text-muted small">すべて</div>
       </div>
     </div>
     <div class="col-6 col-md">
-      <div class="stat-card" data-status="new">
+      <div class="stat-card active" data-status="new">
         <div class="stat-num text-success" id="stat-new">—</div>
         <div class="text-muted small">新着</div>
       </div>
@@ -197,7 +197,7 @@ function isPT12(item) {
 }
 
 // ── SUPPLY TRACKER ────────────────────────────────────────
-let currentStatus = "all";
+let currentStatus = "new";
 let selectedSites = new Set(JSON.parse(localStorage.getItem("selectedSites") || "null") || ALL_SITES.filter(s => !PT12_SITES.has(s)));
 
 function matchStatus(item, status) {
@@ -448,7 +448,7 @@ if (SCRAPE_LOG.length) {
 
 switchBrand(currentBrand);
 
-const CURRENT_UPDATED = "2026-12-03 02:08 JST";
+const CURRENT_UPDATED = "2026-12-03 13:15 JST";
 setInterval(async () => {
   try {
     const res = await fetch(location.href, { cache: "no-store" });
