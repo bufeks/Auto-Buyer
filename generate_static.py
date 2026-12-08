@@ -111,13 +111,13 @@ def _build_html(items_json: str, sites_json: str, log_json: str, updated: str, p
 
   <div class="row g-3 mb-4" id="stat-cards">
     <div class="col-6 col-md">
-      <div class="stat-card" data-status="all">
+      <div class="stat-card active" data-status="all">
         <div class="stat-num" id="stat-all">—</div>
         <div class="text-muted small">すべて</div>
       </div>
     </div>
     <div class="col-6 col-md">
-      <div class="stat-card active" data-status="new">
+      <div class="stat-card" data-status="new">
         <div class="stat-num text-success" id="stat-new">—</div>
         <div class="text-muted small">新着</div>
       </div>
@@ -241,7 +241,7 @@ function isPT12(item) {{
 }}
 
 // ── SUPPLY TRACKER ────────────────────────────────────────
-let currentStatus = "new";
+let currentStatus = "all";
 let selectedSites = new Set(JSON.parse(localStorage.getItem("selectedSites") || "null") || ALL_SITES.filter(s => !PT12_SITES.has(s)));
 
 function matchStatus(item, status) {{
