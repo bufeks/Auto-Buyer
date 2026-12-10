@@ -47,6 +47,14 @@ sites:
     interval_minutes: 10
     enabled: true
 
+  # PT12商品は商品タイトルにブランド名が入らず、説明文にのみ"Product Twelve"が出てくるため専用エントリーで抽出
+  - name: "山荘飯島 (PT12)"
+    type: shopify
+    url: "https://sanso-iijima.com"
+    body_filter: "product twelve"
+    interval_minutes: 30
+    enabled: true
+
   # ── TMB (TakaoMountainBook) ───────────────────────────────────
   - name: "TMB"
     type: playwright        # BASE製サイト（JSレンダリング）
