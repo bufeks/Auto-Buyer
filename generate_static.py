@@ -14,10 +14,10 @@ _SITES_YAML = Path(__file__).parent / "config" / "sites.yaml"
 
 
 def _brand_only_sites() -> list:
-    """vendor_filter が設定されたサイト名を返す（ブランド専用タブのみに表示）。"""
+    """vendor_filter または body_filter が設定されたサイト名を返す（ブランド専用タブのみに表示）。"""
     try:
         cfg = yaml.safe_load(_SITES_YAML.read_text(encoding="utf-8"))
-        return [s["name"] for s in cfg.get("sites", []) if s.get("vendor_filter")]
+        return [s["name"] for s in cfg.get("sites", []) if s.get("vendor_filter") or s.get("body_filter")]
     except Exception:
         return []
 
@@ -421,7 +421,7 @@ document.getElementById("stat-cards").addEventListener("click", e => {{
 let pt12Status = "all";
 
 function pt12Items() {{
-  return ALL_ITEMS.filter(i => i.is_active && isPT12(i));
+  return ALL_ITEMS.filter(i => i.is_active && (PT12_SITES.has(i.site_name) || isPT12(i)));
 }}
 
 function isSale(item) {{

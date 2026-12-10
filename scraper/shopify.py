@@ -25,6 +25,7 @@ def scrape_shopify(site_config: Dict[str, Any]) -> List[Item]:
         base_endpoint = f"{base_url}/products.json"
 
     vendor_filter = site_config.get("vendor_filter", "").lower()
+    body_filter = site_config.get("body_filter", "").lower()
 
     all_products = []
     page = 1
@@ -38,6 +39,8 @@ def scrape_shopify(site_config: Dict[str, Any]) -> List[Item]:
             break
         if vendor_filter:
             products = [p for p in products if vendor_filter in p.get("vendor", "").lower()]
+        if body_filter:
+            products = [p for p in products if body_filter in p.get("body_html", "").lower()]
         all_products.extend(products)
         if raw_count < _PAGE_SIZE:
             break
