@@ -224,11 +224,13 @@ function cardHTML(item) {
   const priceRaw = item.price ? item.price.replace(/\s*\(\$[\d,.]+\)/g, '') : null;
   const saleMatch = priceRaw ? priceRaw.match(/^(¥[\d,]+)\s+\(通常(¥[\d,]+)\)$/) : null;
   const onSale = !!saleMatch;
+  const yen = t => Number(t.replace(/[¥,]/g, ''));
+  const offPct = saleMatch ? Math.round((1 - yen(saleMatch[1]) / yen(saleMatch[2])) * 100) : 0;
   const priceTag = priceRaw
     ? saleMatch
       ? `<p class="mb-0"><span class="${soldout ? 'price-soldout' : 'price'}">${saleMatch[1]}</span>
          <span style="font-size:.7rem;color:#9ca3af;text-decoration:line-through;margin-left:3px;">${saleMatch[2]}</span>
-         <span class="badge ms-1" style="background:#ef4444;font-size:.6rem;vertical-align:middle;">SALE</span></p>`
+         <span class="badge ms-1" style="background:#ef4444;font-size:.6rem;vertical-align:middle;">SALE${offPct > 0 ? ` ${offPct}%OFF` : ""}</span></p>`
       : `<p class="${soldout ? 'price-soldout' : 'price'} mb-0">${priceRaw}</p>`
     : "";
   const allV   = item.variants_all       ? JSON.parse(item.variants_all)       : [];
