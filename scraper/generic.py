@@ -1,7 +1,8 @@
+import re
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse, urljoin
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from .models import Item
 
 _HEADERS = {
@@ -13,10 +14,25 @@ _HEADERS = {
 }
 
 
+def _yen(text: str) -> Optional[int]:
+    """価格テキストの最初の数値を円の整数で返す。"""
+    m = re.search(r"\d[\d,]*", text)
+    return int(m.group().replace(",", "")) if m else None
+
+
 def scrape_generic(site_config: Dict[str, Any]) -> List[Item]:
-    """Scrape any site using configurable CSS selectors."""
+    """Scrape any site using configurable CSS selectors.
+
+    extra_urls があれば2ページ目以降として続けて取得する。
+    """
+    items: List[Item] = []
+    for url in [site_config["url"], *site_config.get("extra_urls", [])]:
+        items.extend(_scrape_page(site_config, url))
+    return items
+
+
+def _scrape_page(site_config: Dict[str, Any], url: str) -> List[Item]:
     site_name = site_config["name"]
-    url = site_config["url"]
     selectors = site_config.get("selectors", {})
     headers = {**_HEADERS, **site_config.get("headers", {})}
 
@@ -46,11 +62,19 @@ def scrape_generic(site_config: Dict[str, Any]) -> List[Item]:
         name = name_el.get_text(strip=True) if name_el else ""
         if not name:
             continue
+        # 一覧の商品名にブランド名が入らないサイト向け
+        name = site_config.get("name_prefix", "") + name
         name_filter = site_config.get("name_filter", "")
         if name_filter and name_filter.lower() not in name.lower():
             continue
 
         price = price_el.get_text(strip=True) if price_el else None
+        # セール前の価格があれば「¥セール価格 (通常¥元値)」に揃える（オフ率表示用）
+        orig_el = container.select_one(selectors["price_original"]) if selectors.get("price_original") else None
+        if price and orig_el:
+            sale, orig = _yen(price), _yen(orig_el.get_text(strip=True))
+            if sale and orig and orig > sale:
+                price = f"¥{sale:,} (通常¥{orig:,})"
 
         image_url = None
         if image_el:
