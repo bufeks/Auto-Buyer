@@ -302,6 +302,56 @@ sites:
       image: "img.prd-lst-img"
       link: "a[href*='?pid=']"
 
+  - name: "SPEACE"
+    type: generic
+    url: "https://speace.jp/category/item/brands/product_twelve/"
+    extra_urls:
+      - "https://speace.jp/category/item/brands/product_twelve/page/2/"
+    vendor_filter: "product twelve"
+    name_prefix: "PRODUCT TWELVE "
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "div.cat-il article"
+      name: "div.itemname"
+      price: "div.itemprice"
+      image: "div.itemimg img"
+      link: "div.itemname a"
+      sold_out: "div.itemsoldout"
+
+  - name: "HAMMOCK"          # 運営: REROPE（完売品は一覧から消える）
+    type: generic
+    url: "https://www.rerope.net/mens?bline_id=5683"
+    vendor_filter: "product twelve"
+    name_prefix: "PRODUCT TWELVE "
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "article:has(.p_ttl)"
+      name: ".p_ttl"
+      price: ".price"
+      price_original: "del"
+      image: "figure img"
+      link: "a[href^='/product/']"
+
+  - name: "H-L"
+    type: generic
+    url: "https://store.h-l-jp.com/?mode=cate&cbid=2964159&csid=0&sort=n"
+    extra_urls:
+      - "https://store.h-l-jp.com/?mode=cate&cbid=2964159&csid=0&sort=n&page=2"
+    vendor_filter: "product twelve"
+    name_prefix: "PRODUCT TWELVE "
+    interval_minutes: 30
+    enabled: true
+    selectors:
+      container: "ul.shopping_list > li"
+      name: "p.sub"
+      price: "p.price"
+      image: "div.photo img"
+      link: "a[href*='?pid=']"
+      sold_out_price_text: "SOLD OUT"
+      sold_out: ".product-list__price-soldout"
+
   # ── MORNING SNACK ─────────────────────────────────────────────
   - name: "MORNING SNACK"
     type: generic           # STORES製サイト（静的HTML取得可）
